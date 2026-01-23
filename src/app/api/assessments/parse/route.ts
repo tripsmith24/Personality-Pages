@@ -3,46 +3,27 @@ import { createAnthropicClient, CLAUDE_MODEL } from '@/lib/anthropic';
 import type { AssessmentType, ParsedAssessmentData } from '@/types';
 
 async function parsePdf(buffer: Buffer): Promise<string> {
-  // pdf-parse has compatibility issues with Next.js server environment
-  // For now, we'll use a basic text extraction approach for PDFs
-  // or recommend users paste text content directly
   try {
-    // Try to extract readable text from PDF buffer
-    // PDF text is often stored in plain form within the binary
-    const text = buffer.toString('utf-8');
+    // Use pdf-parse v2 class-based API
+    const { PDFParse } = await import('pdf-parse');
 
-    // Look for text streams in PDF (basic extraction)
-    const textMatches: string[] = [];
+    const parser = new PDFParse({ data: buffer });
+    const result = await parser.getText();
 
-    // Extract text between BT (begin text) and ET (end text) markers
-    const btEtRegex = /BT[\s\S]*?ET/g;
-    const matches = text.match(btEtRegex) || [];
+    // Clean up resources
+    await parser.destroy();
 
-    for (const match of matches) {
-      // Extract text from Tj and TJ operators
-      const tjRegex = /\(([^)]*)\)\s*Tj/g;
-      let tjMatch;
-      while ((tjMatch = tjRegex.exec(match)) !== null) {
-        textMatches.push(tjMatch[1]);
-      }
+    const text = result.text?.trim();
+
+    if (!text || text.length < 10) {
+      throw new Error('No readable text found in PDF');
     }
 
-    if (textMatches.length > 0) {
-      return textMatches.join(' ');
-    }
-
-    // If no text found via operators, try to find readable ASCII sequences
-    const readableText = text
-      .replace(/[^\x20-\x7E\n\r\t]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    if (readableText.length > 100) {
-      return readableText;
-    }
-
-    throw new Error('Could not extract text from PDF');
-  } catch {
+    return text;
+  } catch (error) {
+    // Provide helpful error message
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error('PDF parsing error:', message);
     throw new Error('PDF parsing failed. Please copy and paste the text content instead.');
   }
 }
