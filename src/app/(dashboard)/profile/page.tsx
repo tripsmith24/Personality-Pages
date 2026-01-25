@@ -1,8 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 import { createClient } from '@/lib/supabase/server';
 import { Card, CardContent } from '@/components/ui';
+import { GenerateSummaryButton } from '@/components/generate-summary-button';
 import Link from 'next/link';
-import type { Profile, Assessment, ProfileSummary } from '@/types';
+import type { Profile, Assessment, ProfileSummary, ProfileSummaryContent } from '@/types';
 
 export default async function ProfilePage() {
   const supabase = await createClient();
@@ -119,26 +120,106 @@ export default async function ProfilePage() {
               Add Assessment
             </Link>
             {hasAssessments && (
-              <button className="inline-flex items-center px-4 py-2 bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 transition-colors text-sm font-medium">
-                <svg
-                  className="w-4 h-4 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  />
-                </svg>
-                Regenerate Summary
-              </button>
+              <GenerateSummaryButton hasExistingSummary={!!summary?.content} />
             )}
           </div>
         </div>
       </section>
+
+      {/* Personality Insights Section */}
+      {summary?.content && typeof summary.content === 'object' && (
+        <section>
+          <h2 className="text-xl font-semibold text-stone-800 mb-4">
+            Personality Insights
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {summary.content.communication_conflict && (
+              <Card>
+                <CardContent className="py-5">
+                  <h3 className="font-medium text-stone-800 mb-2">
+                    Communication & Conflict
+                  </h3>
+                  <p className="text-sm text-stone-600 leading-relaxed">
+                    {summary.content.communication_conflict}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+            {summary.content.decision_making && (
+              <Card>
+                <CardContent className="py-5">
+                  <h3 className="font-medium text-stone-800 mb-2">
+                    Decision Making
+                  </h3>
+                  <p className="text-sm text-stone-600 leading-relaxed">
+                    {summary.content.decision_making}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+            {summary.content.stress_depletion && (
+              <Card>
+                <CardContent className="py-5">
+                  <h3 className="font-medium text-stone-800 mb-2">
+                    Stress & Energy
+                  </h3>
+                  <p className="text-sm text-stone-600 leading-relaxed">
+                    {summary.content.stress_depletion}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+            {summary.content.blind_spots && (
+              <Card>
+                <CardContent className="py-5">
+                  <h3 className="font-medium text-stone-800 mb-2">
+                    Growth Edges
+                  </h3>
+                  <p className="text-sm text-stone-600 leading-relaxed">
+                    {summary.content.blind_spots}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+            {summary.content.team_needs && (
+              <Card>
+                <CardContent className="py-5">
+                  <h3 className="font-medium text-stone-800 mb-2">
+                    Team & Environment Needs
+                  </h3>
+                  <p className="text-sm text-stone-600 leading-relaxed">
+                    {summary.content.team_needs}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+            {summary.content.tired_leadership && (
+              <Card>
+                <CardContent className="py-5">
+                  <h3 className="font-medium text-stone-800 mb-2">
+                    Under Pressure
+                  </h3>
+                  <p className="text-sm text-stone-600 leading-relaxed">
+                    {summary.content.tired_leadership}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+            {summary.content.best_fit_roles && (
+              <Card className="md:col-span-2">
+                <CardContent className="py-5">
+                  <h3 className="font-medium text-stone-800 mb-2">
+                    Best Fit Roles & Environments
+                  </h3>
+                  <p className="text-sm text-stone-600 leading-relaxed">
+                    {summary.content.best_fit_roles}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Assessment Grid */}
       <section>
